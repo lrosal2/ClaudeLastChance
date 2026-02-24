@@ -1,0 +1,14 @@
+# Partition table for 4 MB flash — ESP32-C6 Matter / Thread
+#
+# Matter needs a bit more NVS space than a typical IDF app (fabric keys,
+# ACLs, group keys, operational certificate...) and we want two OTA slots
+# so the device can update itself over-the-air via Matter OTA.
+#
+# Total: 4 MB (0x400000)
+#
+# Name,     Type,  SubType,  Offset,    Size,    Flags
+nvs,        data,  nvs,      0x9000,    0x6000,
+otadata,    data,  ota,      0xf000,    0x2000,
+phy_init,   data,  phy,      0x11000,   0x1000,
+ota_0,      app,   ota_0,    0x20000,   0x1F0000,
+ota_1,      app,   ota_1,    0x210000,  0x1F0000,

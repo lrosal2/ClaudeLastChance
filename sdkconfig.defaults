@@ -1,0 +1,97 @@
+# sdkconfig.defaults — ESP32-C6 Matter over Thread (Light Bulb)
+#
+# This file is read by `idf.py build` BEFORE the interactive menuconfig.
+# Only settings that differ from ESP-IDF defaults need to be listed here.
+#
+# Run `idf.py set-target esp32c6` once to lock in the target; after that,
+# this file fills in the Matter/Thread-specific defaults automatically.
+
+# ---------------------------------------------------------------------------
+# Flash
+# ---------------------------------------------------------------------------
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# ---------------------------------------------------------------------------
+# Partition table
+# Use our custom partitions.csv so we have room for Matter cert data + OTA.
+# ---------------------------------------------------------------------------
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+
+# ---------------------------------------------------------------------------
+# FreeRTOS
+# Matter needs tick rate >= 1000 Hz for its timers.
+# ---------------------------------------------------------------------------
+CONFIG_FREERTOS_HZ=1000
+CONFIG_FREERTOS_ENABLE_BACKWARD_COMPATIBILITY=y
+
+# ---------------------------------------------------------------------------
+# UART / Console
+# Default 115200 baud on UART0.  Used for logs and the Matter shell.
+# ---------------------------------------------------------------------------
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# ---------------------------------------------------------------------------
+# Logging
+# Set VERBOSE so you can see all Matter internals while learning.
+# Change to INFO once you're past initial bring-up.
+# ---------------------------------------------------------------------------
+CONFIG_LOG_MAXIMUM_LEVEL_VERBOSE=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# ---------------------------------------------------------------------------
+# Bluetooth (NimBLE)
+# BLE is required for Matter commissioning (BLE Advertisement + PASE).
+# Even for a Thread device the initial pairing always goes over BLE.
+# ---------------------------------------------------------------------------
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=5120
+# Disable classic BT — ESP32-C6 is BLE-only anyway
+CONFIG_BT_CLASSIC_ENABLED=n
+
+# ---------------------------------------------------------------------------
+# OpenThread (IEEE 802.15.4 / Thread)
+# The ESP32-C6 has a native 802.15.4 radio — no external co-processor needed.
+#
+# FTD = Full Thread Device (can act as a router).
+# For a battery-powered sleepy device you would use MTD instead.
+# ---------------------------------------------------------------------------
+CONFIG_OPENTHREAD_ENABLED=y
+CONFIG_OPENTHREAD_FTD=y
+CONFIG_OPENTHREAD_DNS64_CLIENT=y
+CONFIG_OPENTHREAD_LOG_LEVEL_NOTE=y
+
+# ---------------------------------------------------------------------------
+# LwIP — IPv6 tweaks needed by Thread / Matter
+# ---------------------------------------------------------------------------
+CONFIG_LWIP_IPV6_FORWARD=y
+CONFIG_LWIP_IPV6_NUM_ADDRESSES=6
+CONFIG_LWIP_NETIF_LOOPBACK=y
+CONFIG_LWIP_LOOPBACK_MAX_PBUFS=8
+
+# ---------------------------------------------------------------------------
+# Matter (CHIP) stack
+# ---------------------------------------------------------------------------
+# Allow up to 2 device types on one endpoint (e.g., OnOff Light + Bridged)
+CONFIG_ESP_MATTER_MAX_DEVICE_TYPE_COUNT=2
+
+# Disable NVS encryption for simplicity (enable in production!)
+CONFIG_ESP_MATTER_NVS_USE_ENCRYPT=n
+
+# ---------------------------------------------------------------------------
+# Matter shell (optional but very useful for learning)
+# Enables commands like:  matter onoff toggle  /  matter dns resolve ...
+# ---------------------------------------------------------------------------
+CONFIG_ENABLE_CHIP_SHELL=y
+CONFIG_ESP_MATTER_CONSOLE_LOG=y
+
+# ---------------------------------------------------------------------------
+# Factory reset button
+# app_reset (from esp-matter device_hal) watches GPIO 9 (BOOT button).
+# Hold it for 10 s to erase the Matter fabric and re-commission.
+# ---------------------------------------------------------------------------
+CONFIG_EXAMPLE_RESET_BUTTON_GPIO=9
