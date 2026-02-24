@@ -1,0 +1,14 @@
+{
+    // VS Code will prompt you to install these when you open the folder.
+    "recommendations": [
+        // Official Espressif extension — build, flash, monitor, menuconfig,
+        // serial console, all from inside VS Code.
+        "espressif.esp-idf-extension",
+
+        // C/C++ IntelliSense — lets VS Code understand ESP-IDF headers.
+        "ms-vscode.cpptools",
+
+        // CMake language support — syntax highlighting for CMakeLists.txt.
+        "twxs.cmake"
+    ]
+}
